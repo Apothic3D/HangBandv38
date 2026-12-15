@@ -270,8 +270,11 @@ async function loadSettings() {
   const lines = await send('get', untilEnd);
   settings = {};
   for (const l of lines) {
-    const m = l.match(/^v (\w+)=(.*)$/);
-    if (m) settings[m[1]] = m[2];
+    if (!l.startsWith('v ')) continue;
+    for (const pair of l.slice(2).split(';')) {      // one line "v a=1;b=2;..." (fw 44+) or one per line (older)
+      const i = pair.indexOf('=');
+      if (i > 0) settings[pair.slice(0, i).trim()] = pair.slice(i + 1).trim();
+    }
   }
   render();
 }
