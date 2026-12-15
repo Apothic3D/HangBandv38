@@ -14,7 +14,7 @@
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); font-size:18px; }
   header { background:#000; border-bottom:1px solid var(--line); padding:16px; position:sticky; top:0; z-index:5; }
   header h1 { margin:0 0 4px; font-size:22px; color:var(--gold); }
-  #status { font-size:18px; color:var(--text); }
+  #status { font-size:16px; color:var(--muted); }
   main { padding:12px; max-width:640px; margin:0 auto; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px; }
   .card h2 { margin:0 0 12px; font-size:20px; color:var(--gold); }
@@ -203,10 +203,8 @@ function onData(ev) {
 }
 async function writeLine(text) {
   const data = new TextEncoder().encode(text + '\n');
-  const fast = typeof rx.writeValueWithoutResponse === 'function';
   for (let i = 0; i < data.length; i += 20) {
-    const part = data.slice(i, i + 20);
-    if (fast) await rx.writeValueWithoutResponse(part); else await rx.writeValue(part);
+    await rx.writeValue(data.slice(i, i + 20));
   }
 }
 // Sends one command and collects reply lines until done(line) says the reply is complete.
@@ -232,33 +230,24 @@ async function connect() {
   try {
     device = await navigator.bluetooth.requestDevice({ filters: [{ name: 'HangBand' }], optionalServices: [NUS] });
     device.addEventListener('gattserverdisconnected', onDisconnected);
-    setStatus('Connecting to the band…');
-    $('#connectBtn').disabled = true; $('#connectBtn').textContent = 'Connecting…';
-    const server = await Promise.race([
-      device.gatt.connect(),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('The band did not answer. Double tap the battery position and try again.')), 15000))
-    ]).catch(e => { try { device.gatt.disconnect(); } catch (_) {} throw e; });
-    setStatus('Connected. Opening the link…');
+    setStatus('Connecting…');
+    const server = await device.gatt.connect();
     const svc = await server.getPrimaryService(NUS);
     rx = await svc.getCharacteristic(NUS_RX);
     const tx = await svc.getCharacteristic(NUS_TX);
     await tx.startNotifications();
     tx.addEventListener('characteristicvaluechanged', onData);
-    setStatus('Setting the clock…');
     const now = new Date(), p = n => String(n).padStart(2, '0');
     await send(`time ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`, oneLine);
-    setStatus('Loading settings…');
     await loadSettings();
     await refreshBattery();
     setStatus('Connected');
-    $('#connectBtn').disabled = false; $('#connectBtn').textContent = 'Connect';
     $('#connectCard').style.display = 'none';
     $('#controls').style.display = 'block';
     keepTimer = setInterval(() => refreshBattery().catch(() => {}), KEEPALIVE_MS);
   } catch (e) {
     console.log(e); if (!e || e.name !== 'NotFoundError') toast('Could not connect: ' + (e && (e.message || e.name) ? (e.name || '') + ' ' + (e.message || '') : String(e)));
     setStatus('Not connected');
-    $('#connectBtn').disabled = false; $('#connectBtn').textContent = 'Connect';
   }
 }
 function onDisconnected() {
@@ -273,11 +262,8 @@ async function loadSettings() {
   const lines = await send('get', untilEnd);
   settings = {};
   for (const l of lines) {
-    if (!l.startsWith('v ')) continue;
-    for (const pair of l.slice(2).split(';')) {      // one line "v a=1;b=2;..." (fw 44+) or one per line (older)
-      const i = pair.indexOf('=');
-      if (i > 0) settings[pair.slice(0, i).trim()] = pair.slice(i + 1).trim();
-    }
+    const m = l.match(/^v (\w+)=(.*)$/);
+    if (m) settings[m[1]] = m[2];
   }
   render();
 }
