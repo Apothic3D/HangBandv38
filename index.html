@@ -203,8 +203,10 @@ function onData(ev) {
 }
 async function writeLine(text) {
   const data = new TextEncoder().encode(text + '\n');
+  const fast = typeof rx.writeValueWithoutResponse === 'function';
   for (let i = 0; i < data.length; i += 20) {
-    await rx.writeValue(data.slice(i, i + 20));
+    const part = data.slice(i, i + 20);
+    if (fast) await rx.writeValueWithoutResponse(part); else await rx.writeValue(part);
   }
 }
 // Sends one command and collects reply lines until done(line) says the reply is complete.
@@ -230,24 +232,30 @@ async function connect() {
   try {
     device = await navigator.bluetooth.requestDevice({ filters: [{ name: 'HangBand' }], optionalServices: [NUS] });
     device.addEventListener('gattserverdisconnected', onDisconnected);
-    setStatus('Connecting…');
+    setStatus('Connecting to the band…');
+    $('#connectBtn').disabled = true; $('#connectBtn').textContent = 'Connecting…';
     const server = await device.gatt.connect();
+    setStatus('Connected. Opening the link…');
     const svc = await server.getPrimaryService(NUS);
     rx = await svc.getCharacteristic(NUS_RX);
     const tx = await svc.getCharacteristic(NUS_TX);
     await tx.startNotifications();
     tx.addEventListener('characteristicvaluechanged', onData);
+    setStatus('Setting the clock…');
     const now = new Date(), p = n => String(n).padStart(2, '0');
     await send(`time ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`, oneLine);
+    setStatus('Loading settings…');
     await loadSettings();
     await refreshBattery();
     setStatus('Connected');
+    $('#connectBtn').disabled = false; $('#connectBtn').textContent = 'Connect';
     $('#connectCard').style.display = 'none';
     $('#controls').style.display = 'block';
     keepTimer = setInterval(() => refreshBattery().catch(() => {}), KEEPALIVE_MS);
   } catch (e) {
     console.log(e); if (!e || e.name !== 'NotFoundError') toast('Could not connect: ' + (e && (e.message || e.name) ? (e.name || '') + ' ' + (e.message || '') : String(e)));
     setStatus('Not connected');
+    $('#connectBtn').disabled = false; $('#connectBtn').textContent = 'Connect';
   }
 }
 function onDisconnected() {
