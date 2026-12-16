@@ -3,55 +3,52 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#1f4e79">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <title>HangBand</title>
 <style>
-  :root { --gold:#d4a72c; --gold-dim:#8a6d1d; --bg:#0d0d0d; --card:#1a1a1a; --line:#2a2a2a; --btn:#2b2b2b;
-          --text:#ececec; --muted:#9b9b9b; --ok:#d4a72c; --err:#ff8a80; color-scheme: dark; }
+  :root { --blue:#1f4e79; --bg:#f4f6f8; --card:#fff; --text:#1a1a1a; --muted:#5f6b76; --ok:#1e7d3a; --err:#b3261e; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); font-size:18px; }
-  header { background:#000; border-bottom:1px solid var(--line); padding:16px; position:sticky; top:0; z-index:5; }
-  header h1 { margin:0 0 4px; font-size:22px; color:var(--gold); }
-  #status { font-size:16px; color:var(--muted); }
+  header { background:var(--blue); color:#fff; padding:16px; position:sticky; top:0; z-index:5; }
+  header h1 { margin:0 0 4px; font-size:22px; }
+  #status { font-size:16px; opacity:.95; }
   main { padding:12px; max-width:640px; margin:0 auto; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:12px; }
-  .card h2 { margin:0 0 12px; font-size:20px; color:var(--gold); }
-  .row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+  .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { margin:0 0 12px; font-size:20px; }
+  .row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid #eef0f2; }
   .row:first-of-type { border-top:none; }
   .row label, .row .label { flex:1; }
-  .row .switch { flex:none; }
   .hint { color:var(--muted); font-size:15px; margin-top:2px; }
-  button { font-size:18px; border:1px solid var(--gold); border-radius:10px; padding:12px 16px; background:var(--gold); color:#000; font-weight:600; min-height:48px; }
-  button.secondary { background:var(--btn); color:var(--gold); border-color:#3a3a3a; }
-  button.danger { background:#2a1716; color:var(--err); border-color:#4a2522; }
+  button { font-size:18px; border:none; border-radius:10px; padding:12px 16px; background:var(--blue); color:#fff; min-height:48px; }
+  button.secondary { background:#e3e9ef; color:var(--blue); }
+  button.danger { background:#f6e1e0; color:var(--err); }
   button:disabled { opacity:.45; }
   #connectBtn { width:100%; font-size:20px; padding:16px; }
-  input[type=range] { width:100%; height:36px; accent-color:var(--gold); }
-  .slider { padding:10px 0; border-top:1px solid var(--line); }
-  .slider .top { display:flex; justify-content:space-between; gap:8px; }
-  .slider .ends { display:flex; justify-content:space-between; gap:12px; color:var(--muted); font-size:14px; }
-  .value { font-weight:600; color:var(--gold); white-space:nowrap; }
-  .switch { position:relative; width:46px; height:28px; flex:none; display:inline-block; }
-  .switch input { position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; z-index:1; }
-  .switch span { position:absolute; inset:0; background:#3a3a3a; border-radius:28px; transition:.2s; }
-  .switch span:before { content:""; position:absolute; width:22px; height:22px; left:3px; top:3px; background:#d9d9d9; border-radius:50%; transition:.2s; }
-  .switch input:checked + span { background:var(--gold); }
-  .switch input:checked + span:before { transform:translateX(18px); background:#fff; }
-  .seg { display:flex; border:1px solid var(--gold); border-radius:10px; overflow:hidden; margin-top:8px; }
-  .seg button { flex:1; border-radius:0; border:none; background:var(--btn); color:var(--text); font-weight:500; min-height:46px; }
-  .seg button + button { border-left:1px solid #3a3a3a; }
-  .seg button.on { background:var(--gold); color:#000; font-weight:700; }
+  input[type=range] { width:100%; height:36px; }
+  .slider { padding:10px 0; border-top:1px solid #eef0f2; }
+  .slider .top { display:flex; justify-content:space-between; }
+  .slider .ends { display:flex; justify-content:space-between; color:var(--muted); font-size:14px; }
+  .value { font-weight:600; }
+  .switch { position:relative; width:60px; height:34px; flex:none; }
+  .switch input { opacity:0; width:0; height:0; }
+  .switch span { position:absolute; inset:0; background:#c5ccd3; border-radius:34px; transition:.2s; }
+  .switch span:before { content:""; position:absolute; width:26px; height:26px; left:4px; top:4px; background:#fff; border-radius:50%; transition:.2s; }
+  .switch input:checked + span { background:var(--ok); }
+  .switch input:checked + span:before { transform:translateX(26px); }
+  .seg { display:flex; border:2px solid var(--blue); border-radius:10px; overflow:hidden; margin-top:8px; }
+  .seg button { flex:1; border-radius:0; background:#fff; color:var(--blue); min-height:46px; }
+  .seg button.on { background:var(--blue); color:#fff; }
   .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
   .btns button { flex:1; }
-  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#2b2b2b; border:1px solid var(--gold-dim); color:var(--text); padding:12px 18px; border-radius:10px; font-size:16px; display:none; z-index:10; max-width:90%; }
-  #modal { position:fixed; inset:0; background:rgba(0,0,0,.7); display:none; align-items:center; justify-content:center; z-index:20; }
-  #modal .box { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin:16px; max-width:420px; }
+  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:#222; color:#fff; padding:12px 18px; border-radius:10px; font-size:16px; display:none; z-index:10; max-width:90%; }
+  #modal { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; z-index:20; }
+  #modal .box { background:#fff; border-radius:14px; padding:20px; margin:16px; max-width:420px; }
   #modal p { font-size:19px; }
-  pre { white-space:pre-wrap; font-size:13px; background:#111; color:#d6d6d6; border:1px solid var(--line); padding:10px; border-radius:8px; max-height:420px; overflow:auto; }
-  .big { font-size:28px; font-weight:700; color:var(--gold); }
-  select { font-size:18px; padding:8px; border-radius:8px; background:var(--btn); color:var(--text); border:1px solid #3a3a3a; }
+  pre { white-space:pre-wrap; font-size:13px; background:#f1f3f5; padding:10px; border-radius:8px; max-height:420px; overflow:auto; }
+  .big { font-size:28px; font-weight:700; }
+  select { font-size:18px; padding:8px; border-radius:8px; }
   #controls { display:none; }
 </style>
 </head>
@@ -228,7 +225,7 @@ const oneLine = l => /^(ok|err|bat|ori)\b/.test(l);
 async function connect() {
   if (!navigator.bluetooth) { toast('This browser has no Bluetooth. Use Chrome on Android.'); return; }
   try {
-    device = await navigator.bluetooth.requestDevice({ filters: [{ services: [NUS] }, { name: 'HangBand' }], optionalServices: [NUS] });
+    device = await navigator.bluetooth.requestDevice({ filters: [{ name: 'HangBand' }], optionalServices: [NUS] });
     device.addEventListener('gattserverdisconnected', onDisconnected);
     setStatus('Connecting…');
     const server = await device.gatt.connect();
@@ -246,7 +243,7 @@ async function connect() {
     $('#controls').style.display = 'block';
     keepTimer = setInterval(() => refreshBattery().catch(() => {}), KEEPALIVE_MS);
   } catch (e) {
-    console.log(e); if (!e || e.name !== 'NotFoundError') toast('Could not connect: ' + (e && (e.message || e.name) ? (e.name || '') + ' ' + (e.message || '') : String(e)));
+    if (e.name !== 'NotFoundError') toast('Could not connect: ' + e.message);
     setStatus('Not connected');
   }
 }
