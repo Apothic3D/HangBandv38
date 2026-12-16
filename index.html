@@ -228,7 +228,7 @@ const oneLine = l => /^(ok|err|bat|ori)\b/.test(l);
 async function connect() {
   if (!navigator.bluetooth) { toast('This browser has no Bluetooth. Use Chrome on Android.'); return; }
   try {
-    device = await navigator.bluetooth.requestDevice({ filters: [{ name: 'HangBand' }], optionalServices: [NUS] });
+    device = await navigator.bluetooth.requestDevice({ filters: [{ services: [NUS] }, { name: 'HangBand' }], optionalServices: [NUS] });
     device.addEventListener('gattserverdisconnected', onDisconnected);
     setStatus('Connecting…');
     const server = await device.gatt.connect();
