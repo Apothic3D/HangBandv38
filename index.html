@@ -39,6 +39,7 @@
   header .mark::after { content:""; width:28px; height:32px; clip-path:var(--hexv); background:#0b0b0b; }
   header h1 { margin:0; font-size:20px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; }
   header .brand > div:nth-child(2) { min-width:0; }
+  header .credit { font-size:12px; white-space:nowrap; color:var(--gold-lo); letter-spacing:.08em; margin-top:1px; }
   @media (max-width: 380px) { header h1 { letter-spacing:.12em; font-size:18px; } header .mark { width:32px; height:37px; } header .mark::after { width:23px; height:27px; } #textBtn { padding:6px 16px; } }
   header h1 span { color:var(--gold); }
   #status { font-size:calc(14px * var(--ts)); color:var(--muted); display:flex; align-items:center; gap:7px; margin-top:2px; }
@@ -146,7 +147,7 @@
 <header>
   <div class="brand">
     <div class="mark"></div>
-    <div><h1>Hang<span>Band</span></h1><div id="status">Not connected</div></div>
+    <div><h1>Hang<span>Band</span></h1><div id="status">Not connected</div><div class="credit">made by Apothic Labs</div></div>
     <button class="secondary" id="textBtn" aria-label="Text size">Aa</button>
   </div>
 </header>
