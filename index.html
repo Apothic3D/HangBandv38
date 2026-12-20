@@ -432,8 +432,10 @@ $$('.slider').forEach(el => {
   const r = el.querySelector('input');
   r.addEventListener('input', () => showSlider(el));
   r.addEventListener('change', async () => {
-    const k = el.dataset.key;                              // a new volume plays one soft note at that level (v59+)
-    if (await setKey(k, r.value) && k.startsWith('vol_') && +settings.fw >= 59) testSound(k);
+    const k = el.dataset.key;                              // a new volume is played back: the voice says the battery, the alert plays one soft note (v59+)
+    if (!await setKey(k, r.value)) return;
+    if (k === 'vol_voice') testSound('voice');
+    else if (k === 'vol_alert' && +settings.fw >= 59) testSound(k);
   });
 });
 $$('.seg').forEach(el => el.querySelectorAll('button').forEach(b => b.addEventListener('click', async () => {
