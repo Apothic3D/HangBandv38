@@ -34,13 +34,11 @@
   header { background:rgba(7,7,7,.92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     padding:14px 16px; position:sticky; top:0; z-index:5; border-bottom:1px solid #1e1e1e; }
   header .brand { display:flex; align-items:center; gap:12px; max-width:640px; margin:0 auto; }
-  header .mark { width:38px; height:44px; flex:none; clip-path:var(--hexv);
-    background:linear-gradient(160deg, var(--gold-hi), var(--gold) 45%, var(--gold-lo)); display:grid; place-items:center; }
-  header .mark::after { content:""; width:28px; height:32px; clip-path:var(--hexv); background:#0b0b0b; }
+  header .mark { width:42px; height:48.5px; flex:none; display:block; }
   header h1 { margin:0; font-size:20px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; }
   header .brand > div:nth-child(2) { min-width:0; }
   header .credit { font-size:12px; white-space:nowrap; color:var(--gold-lo); letter-spacing:.08em; margin-top:1px; }
-  @media (max-width: 380px) { header h1 { letter-spacing:.12em; font-size:18px; } header .mark { width:32px; height:37px; } header .mark::after { width:23px; height:27px; } #textBtn { padding:6px 16px; } }
+  @media (max-width: 380px) { header h1 { letter-spacing:.12em; font-size:18px; } header .mark { width:38px; height:44px; } #textBtn { padding:6px 16px; } }
   header h1 span { color:var(--gold); }
   #status { font-size:calc(14px * var(--ts)); color:var(--muted); display:flex; align-items:center; gap:7px; margin-top:2px; }
   #status::before { content:""; width:9px; height:10px; clip-path:var(--hexv); background:#4a4a4a; flex:none; }
@@ -76,10 +74,7 @@
   button:disabled { opacity:.45; }
   #connectBtn { width:100%; font-size:calc(19px * var(--ts)); padding:18px; letter-spacing:.2em; text-transform:uppercase; }
   #connectCard { text-align:center; padding-top:26px; }
-  #connectCard .emblem { width:92px; height:106px; margin:0 auto 18px; clip-path:var(--hexv);
-    background:linear-gradient(160deg, var(--gold-hi), var(--gold) 45%, var(--gold-lo)); display:grid; place-items:center; }
-  #connectCard .emblem::after { content:""; width:80px; height:92px; clip-path:var(--hexv);
-    background:radial-gradient(circle at 50% 35%, #222, #0c0c0c 70%); }
+  #connectCard .emblem { width:104px; height:120px; margin:0 auto 18px; display:block; }
 
   input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:36px; background:transparent; margin:4px 0 0; }
   input[type=range]::-webkit-slider-runnable-track { height:4px; background:linear-gradient(90deg, var(--gold-lo), #3a3a3a); }
@@ -148,16 +143,26 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gold" gradientUnits="userSpaceOnUse" x1="-25" y1="-55" x2="25" y2="55"><stop offset="0" stop-color="#f1d27a"/><stop offset=".45" stop-color="#d4af37"/><stop offset="1" stop-color="#9c7a1c"/></linearGradient>
+    <radialGradient id="hexdark" gradientUnits="userSpaceOnUse" cx="0" cy="-17" r="72"><stop offset="0" stop-color="#222"/><stop offset="1" stop-color="#0b0b0b"/></radialGradient>
+  </defs>
+  <symbol id="adlogo" viewBox="-50 -57.8 100 115.6">
+    <path fill="url(#hexdark)" d="M0.0 -54.3L47.0 -27.1L47.0 27.1L0.0 54.3L-47.0 27.1L-47.0 -27.1Z"/>
+    <path fill="url(#gold)" fill-rule="evenodd" d="M0.0 -57.7L50.0 -28.9L50.0 28.9L0.0 57.7L-50.0 28.9L-50.0 -28.9ZM0.0 -50.2L43.5 -25.1L43.5 25.1L0.0 50.2L-43.5 25.1L-43.5 -25.1ZM-3.0 -42.1L-38.0 -21.9L-38.0 21.9L-19.5 32.6L-19.5 25.1L-31.5 18.2L-31.5 3.2L-9.5 3.2L-9.5 38.4L-3.0 42.1ZM-9.5 -30.9L-31.5 -18.2L-31.5 -3.2L-9.5 -3.2ZM3.0 -42.1L38.0 -21.9L38.0 21.9L3.0 42.1ZM9.5 -30.9L31.5 -18.2L31.5 18.2L9.5 30.9Z"/>
+  </symbol>
+</svg>
 <header>
   <div class="brand">
-    <div class="mark"></div>
+    <svg class="mark" aria-hidden="true"><use href="#adlogo"/></svg>
     <div><h1>Hang<span>Band</span></h1><div id="status">Not connected</div><div class="credit">made by Apothic Labs</div></div>
     <button class="secondary" id="textBtn" aria-label="Text size">Aa</button>
   </div>
 </header>
 <main>
   <div class="card" id="connectCard">
-    <div class="emblem"></div>
+    <svg class="emblem" aria-hidden="true"><use href="#adlogo"/></svg>
     <button id="connectBtn">Connect</button>
     <div class="hint" style="margin-top:10px">First, double tap the band in the battery position. It stays ready to connect for 30 seconds.</div>
   </div>
@@ -187,7 +192,7 @@
         <div class="top"><span>Repeat the alert every</span><span class="value"></span></div>
         <input type="range"><div class="ends"><span>Often</span><span>Less often</span></div></div>
       <div id="toneRow" style="padding:10px 0; display:none">Alert sound
-        <div class="seg wrap" data-key="hang_tone"><button data-v="0">Chirp</button><button data-v="1">Soft beeps</button><button data-v="2">Chime</button><button data-v="3">Low pulse</button></div>
+        <div class="seg wrap" data-key="hang_tone"><button data-v="0">Bright</button><button data-v="1">Soft beeps</button><button data-v="2">Chime</button><button data-v="3">Low pulse</button></div>
         <div class="hint">Tap one to hear it on the band.</div>
       </div>
       <div class="row"><span class="label">Hanging position<div class="hint">Let the arm hang naturally, then save.</div></span><button class="secondary" data-cap="hang">Set</button></div>
@@ -425,7 +430,10 @@ $$('input[type=checkbox][data-key]').forEach(cb => cb.addEventListener('change',
 $$('.slider').forEach(el => {
   const r = el.querySelector('input');
   r.addEventListener('input', () => showSlider(el));
-  r.addEventListener('change', () => setKey(el.dataset.key, r.value));
+  r.addEventListener('change', async () => {
+    const k = el.dataset.key;                              // a new volume plays one soft note at that level (v59+)
+    if (await setKey(k, r.value) && k.startsWith('vol_') && +settings.fw >= 59) testSound(k);
+  });
 });
 $$('.seg').forEach(el => el.querySelectorAll('button').forEach(b => b.addEventListener('click', async () => {
   if (await setKey(el.dataset.key, b.dataset.v) && el.dataset.key === 'hang_tone') testSound('hang');
