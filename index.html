@@ -110,6 +110,8 @@
   .seg button::before { content:""; position:absolute; inset:1px; z-index:-1; clip-path:var(--hexbtn); background:#151515; }
   .seg button.on { background:linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, var(--gold-lo)); color:#0b0b0b; }
   .seg button.on::before { display:none; }
+  .seg.wrap { flex-wrap:wrap; }
+  .seg.wrap button { flex:1 1 45%; }
   .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
   .btns button { flex:1; }
 
@@ -184,6 +186,10 @@
       <div class="slider" data-key="hang_repeat" data-min="1" data-max="30" data-unit=" seconds">
         <div class="top"><span>Repeat the alert every</span><span class="value"></span></div>
         <input type="range"><div class="ends"><span>Often</span><span>Less often</span></div></div>
+      <div id="toneRow" style="padding:10px 0; display:none">Alert sound
+        <div class="seg wrap" data-key="hang_tone"><button data-v="0">Chirp</button><button data-v="1">Soft beeps</button><button data-v="2">Chime</button><button data-v="3">Low pulse</button></div>
+        <div class="hint">Tap one to hear it on the band.</div>
+      </div>
       <div class="row"><span class="label">Hanging position<div class="hint">Let the arm hang naturally, then save.</div></span><button class="secondary" data-cap="hang">Set</button></div>
     </div>
 
@@ -382,6 +388,7 @@ async function loadSettings() {
   render();
 }
 function render() {
+  $('#toneRow').style.display = settings.hang_tone === undefined ? 'none' : 'block';   // bands older than v58 have one sound
   $$('[data-key]').forEach(el => {
     const k = el.dataset.key, v = settings[k];
     if (v === undefined) return;
@@ -420,7 +427,9 @@ $$('.slider').forEach(el => {
   r.addEventListener('input', () => showSlider(el));
   r.addEventListener('change', () => setKey(el.dataset.key, r.value));
 });
-$$('.seg').forEach(el => el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => setKey(el.dataset.key, b.dataset.v))));
+$$('.seg').forEach(el => el.querySelectorAll('button').forEach(b => b.addEventListener('click', async () => {
+  if (await setKey(el.dataset.key, b.dataset.v) && el.dataset.key === 'hang_tone') testSound('hang');
+})));
 for (let i = 5; i <= 60; i += 5) ['#bw1', '#bw2', '#bw3'].forEach(id => $(id).add(new Option(i + '%', i)));
 ['#bw1', '#bw2', '#bw3'].forEach(id => $(id).addEventListener('change', async () => {
   const a = +$('#bw1').value, b = +$('#bw2').value, c = +$('#bw3').value;
@@ -449,12 +458,13 @@ $$('[data-cap]').forEach(b => b.addEventListener('click', () => {
 }));
 $('#modalCancel').onclick = () => $('#modal').style.display = 'none';
 
-$$('[data-test]').forEach(b => b.addEventListener('click', async () => {
+async function testSound(what) {
   try {
-    const [line] = await send('test ' + b.dataset.test, oneLine, 15000);
+    const [line] = await send('test ' + what, oneLine, 15000);
     if (line === 'err silenced') toast('The band is silenced. Turn silence off to test sounds.');
   } catch (e) { toast(e.message); }
-}));
+}
+$$('[data-test]').forEach(b => b.addEventListener('click', () => testSound(b.dataset.test)));
 // ---- Live band position: asks about twice a second, only while it is on the screen ----
 let posVisible = false, posTimer = null, busy = 0;        // busy = a long download is running
 new IntersectionObserver(es => { posVisible = es[es.length - 1].isIntersecting; }).observe($('#livePos'));
