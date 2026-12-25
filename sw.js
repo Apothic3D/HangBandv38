@@ -1,6 +1,6 @@
 // Keeps a copy of the page on the phone so it opens without internet.
 // Bump the version when the page changes so phones pick up the new copy.
-const CACHE = 'hangband-v8';
+const CACHE = 'hangband-v9';
 const FILES = ['./', './index.html', './manifest.json', './icon-ad-192.png', './icon-ad-512.png', './icon-ad-maskable-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
